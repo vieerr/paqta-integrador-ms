@@ -1,0 +1,39 @@
+{
+  "collection": "@nestjs/schematics",
+  "compilerOptions": {
+    "deleteOutDir": true
+  },
+  "monorepo": true,
+  "root": "apps/gateway",
+  "sourceRoot": "apps/gateway/src",
+  "projects": {
+    "gateway": {
+      "type": "application",
+      "root": "apps/gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/gateway/src",
+      "compilerOptions": { "tsConfigPath": "apps/gateway/tsconfig.app.json" }
+    },
+    "svc-auth": {
+      "type": "application",
+      "root": "apps/svc-auth",
+      "entryFile": "main",
+      "sourceRoot": "apps/svc-auth/src",
+      "compilerOptions": { "tsConfigPath": "apps/svc-auth/tsconfig.app.json" }
+    },
+    "svc-agency": {
+      "type": "application",
+      "root": "apps/svc-agency",
+      "entryFile": "main",
+      "sourceRoot": "apps/svc-agency/src",
+      "compilerOptions": { "tsConfigPath": "apps/svc-agency/tsconfig.app.json" }
+    },
+    "svc-notifications": {
+      "type": "application",
+      "root": "apps/svc-notifications",
+      "entryFile": "main",
+      "sourceRoot": "apps/svc-notifications/src",
+      "compilerOptions": { "tsConfigPath": "apps/svc-notifications/tsconfig.app.json" }
+    }
+  }
+}
