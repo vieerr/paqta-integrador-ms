@@ -1,0 +1,91 @@
+# =============================================================================
+#  docker-compose.yml — MVP Tarea 1 (dominio paqta)
+#  Gateway + svc-auth + svc-agency + svc-notifications + Redis + Postgres.
+#  Levantar: docker compose up -d --build
+#  Ver:      docker compose ps
+# =============================================================================
+services:
+
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Broker de EVENTOS (camino asíncrono).
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    restart: unless-stopped
+
+  # --- svc-auth: salto 1/2 de la cadena síncrona TCP ---
+  svc-auth:
+    build:
+      context: .
+      dockerfile: apps/svc-auth/Dockerfile
+    environment:
+      PORT: 3001
+      SVC_AGENCY_HOST: svc-agency
+      SVC_AGENCY_PORT: 3002
+    depends_on: [svc-agency]
+    restart: unless-stopped
+
+  # --- svc-agency: salto 2/2 de la cadena síncrona + emisor de eventos Redis ---
+  svc-agency:
+    build:
+      context: .
+      dockerfile: apps/svc-agency/Dockerfile
+    environment:
+      PORT: 3002
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: app
+      DB_PASSWORD: app
+      DB_NAME: app
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  # --- svc-notifications: consumidor asíncrono de eventos Redis ---
+  svc-notifications:
+    build:
+      context: .
+      dockerfile: apps/svc-notifications/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: app
+      DB_PASSWORD: app
+      DB_NAME: app
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  # --- API Gateway: punto único de entrada HTTP ---
+  gateway:
+    build:
+      context: .
+      dockerfile: apps/gateway/Dockerfile
+    environment:
+      PORT: 3000
+      SVC_AUTH_HOST: svc-auth
+      SVC_AUTH_PORT: 3001
+      SVC_AGENCY_HOST: svc-agency
+      SVC_AGENCY_PORT: 3002
+    ports: ["3000:3000"]
+    depends_on: [svc-auth, svc-agency]
+    restart: unless-stopped
