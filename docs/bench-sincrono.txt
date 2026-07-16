@@ -1,0 +1,15 @@
+
+▶️  Midiendo http://localhost:3000/api/agencies  (200 peticiones)
+
+  50/200  100/200  150/200  200/200
+──────────── RESULTADOS ────────────
+Peticiones        : 200
+Latencia promedio : 7.91 ms
+Latencia p95      : 14.00 ms
+Latencia máx      : 102.00 ms
+Errores           : 0
+────────────────────────────────────
+
+📋 Fila para el README:
+| http://localhost:3000/api/agencies | 7.91 | 14.00 | 102.00 |
+

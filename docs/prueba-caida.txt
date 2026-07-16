@@ -1,0 +1,15 @@
+=== Apagando svc-agency (downstream del camino síncrono) ===
+ Container paqta-integrador-ms-svc-agency-1  Stopping
+ Container paqta-integrador-ms-svc-agency-1  Stopped
+
+--- GET /api/agencies con svc-agency apagado ---
+{"statusCode":503,"message":"Cadena síncrona falló: un servicio downstream no respondió"}
+HTTP 503
+
+=== Apagando svc-notifications (consumidor del camino asíncrono) ===
+ Container paqta-integrador-ms-svc-notifications-1  Stopping
+ Container paqta-integrador-ms-svc-notifications-1  Stopped
+
+--- POST /api/proposals con svc-notifications apagado ---
+{"title":"Propuesta con notificaciones caídas","agencyId":"demo","id":"7a444dca-57c2-4ad4-a6d5-f4d5f69ee206","createdAt":"2026-07-16T01:00:38.277Z"}
+HTTP 201
